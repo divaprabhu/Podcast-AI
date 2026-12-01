@@ -948,5 +948,15 @@
     "tag": "podcast-20261130",
     "guid": "http://arxiv.org/abs/2611.37500v1",
     "size": 2069948
+  },
+  {
+    "title": "LLMs Leak Secrets Through Unrelated Outputs",
+    "description": "It turns out your AI assistant might be accidentally whispering your passwords through completely unrelated chat responses due to a hidden mathematical loophole.",
+    "pubDate": "Tue, 01 Dec 2026 18:49:20 +0000",
+    "filename": "podcast_202612011849.mp3",
+    "selected_json": "paper_202612011849.json",
+    "tag": "podcast-20261201",
+    "guid": "http://arxiv.org/abs/2611.41785v1",
+    "size": 2673308
   }
 ]
