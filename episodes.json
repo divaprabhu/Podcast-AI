@@ -958,5 +958,15 @@
     "tag": "podcast-20261201",
     "guid": "http://arxiv.org/abs/2611.41785v1",
     "size": 2673308
+  },
+  {
+    "title": "When Small Tool-Using Agents Flag a Corrupted Result Yet Act On It:A Knowledge--Action Gap on Tabular and SQL Tools",
+    "description": "AI coding and data agents will flag a tool result as totally corrupted, and then stubbornly use the toxic data anyway.",
+    "pubDate": "Fri, 04 Dec 2026 03:05:13 +0000",
+    "filename": "podcast_202612040305.mp3",
+    "selected_json": "paper_202612040305.json",
+    "tag": "podcast-20261204",
+    "guid": "http://arxiv.org/abs/2612.04866v1",
+    "size": 2416844
   }
 ]
