@@ -1,58 +1,69 @@
-"""Generate TTS audio from a podcast script using edge-tts.
+"""Generate TTS audio from a podcast script.
 
-Splits the script into per-turn MP3 chunks, concatenates them via FFmpeg,
-and handles resume (skipping already-generated chunks) as well as retry
-logic for transient TTS failures.
+Uses the configured TTS provider to synthesize per-turn MP3 chunks (or the
+whole script in one request when supported), concatenates chunks via FFmpeg,
+and handles resume (skipping already-generated chunks) as well as retry logic
+for transient TTS failures.
 """
 
-import asyncio
 import logging
 import os
 import subprocess
+import time
 from collections.abc import Sequence
 from typing import Any
 
-import edge_tts
-
+from . import tts
 from .cache import read_cache_json, get_cache_dir, get_cache_path
 
 logger = logging.getLogger(__name__)
 
 
-async def _amake_audio(
+def _chunks_dir(cache_dir: str, provider: str) -> str:
+    """Return the provider-specific audio chunks directory."""
+    return os.path.join(cache_dir, "audio_chunks", provider)
+
+
+def _concat_list_path(cache_dir: str, provider: str) -> str:
+    """Return the provider-specific FFmpeg concat list path."""
+    return os.path.join(cache_dir, f"concat_list_{provider}.txt")
+
+
+def _chunk_path(chunks_dir: str, idx: int) -> str:
+    """Return the path for chunk *idx*."""
+    return os.path.join(chunks_dir, f"chunk_{idx:04d}.mp3")
+
+
+def _validate_chunk(chunk_path: str, idx: int) -> None:
+    """Raise if chunk *idx* is missing or empty."""
+    if not os.path.exists(chunk_path) or os.path.getsize(chunk_path) == 0:
+        raise RuntimeError(
+            f"TTS produced no output for turn {idx} "
+            f"(chunk: {chunk_path}). "
+            "The audio file is missing or empty."
+        )
+
+
+def _make_audio_per_turn(
     script: Sequence[dict[str, str]],
     cache_dir: str,
     config: dict[str, Any],
     output_mp3: str,
 ) -> None:
-    """Generate TTS audio for the given script and write it to *output_mp3*.
+    """Generate one MP3 chunk per script turn and concatenate them.
 
-    Each turn in *script* is rendered as a separate MP3 chunk.  Chunks that
-    already exist on disk (from a previous interrupted run) are skipped.
-    All chunks are then concatenated with FFmpeg into the final MP3 file.
-
-    Args:
-        script: Sequence of turn dicts with ``host`` (``"Male"`` or
-            ``"Female"``) and ``text`` keys.
-        cache_dir: Base cache directory where an ``audio_chunks/`` subdirectory
-            is created.
-        config: Runtime configuration.  Used to look up voice settings and
-            TTS timeout / sleep parameters.
-        output_mp3: Destination path for the concatenated MP3 file.
-
-    Raises:
-        RuntimeError: If a TTS call produces an empty or missing file.
-        asyncio.TimeoutError: If the TTS request times out after retries.
+    Chunks that already exist on disk (from a previous interrupted run) are
+    skipped.
     """
-    chunks_dir = os.path.join(cache_dir, "audio_chunks")
+    provider = tts.get_provider(config)
+    chunks_dir = _chunks_dir(cache_dir, provider)
     os.makedirs(chunks_dir, exist_ok=True)
-
-    file_list_path = os.path.join(cache_dir, "concat_list.txt")
+    file_list_path = _concat_list_path(cache_dir, provider)
 
     existing_up_to = -1
-    logger.info(f"Total audio truns: {len(script)}")
+    logger.info("Total audio turns: %d", len(script))
     for idx in range(len(script)):
-        chunk_path = os.path.join(chunks_dir, f"chunk_{idx:04d}.mp3")
+        chunk_path = _chunk_path(chunks_dir, idx)
         if os.path.exists(chunk_path) and os.path.getsize(chunk_path) > 0:
             existing_up_to = idx
         else:
@@ -69,103 +80,86 @@ async def _amake_audio(
             start_idx, existing_up_to,
         )
 
-    timeout = (
-        config.get("podcast", {}).get("voice", {}).get("tts_timeout", 120)
-    )
-    tts_sleep = (
-        config.get("podcast", {}).get("voice", {}).get("tts_sleep", 5)
-    )
+    sleep = tts.get_sleep(config)
     with open(file_list_path, "w") as flist:
         for idx in range(start_idx):
-            chunk_file = f"chunk_{idx:04d}.mp3"
-            flist.write(f"file 'audio_chunks/{chunk_file}'\n")
+            flist.write(
+                f"file 'audio_chunks/{provider}/chunk_{idx:04d}.mp3'\n"
+            )
 
         for idx in range(start_idx, len(script)):
-            logger.info(f"Building audio for turn {idx}")
-            chunk_file = f"chunk_{idx:04d}.mp3"
-            chunk_path = os.path.join(chunks_dir, chunk_file)
+            logger.info("Building audio for turn %d", idx)
+            chunk_path = _chunk_path(chunks_dir, idx)
 
             turn = script[idx]
-            voice_cfg = config["podcast"]["voice"]
-            voice = (
-                voice_cfg["male"]
-                if turn["host"] == "Male"
-                else voice_cfg["female"]
-            )
-            rate = (
-                voice_cfg["male_rate"]
-                if turn["host"] == "Male"
-                else voice_cfg["female_rate"]
-            )
-            pitch = (
-                voice_cfg["male_pitch"]
-                if turn["host"] == "Male"
-                else voice_cfg["female_pitch"]
-            )
+            tts.synthesize(config, turn["text"], turn["host"], chunk_path)
+            _validate_chunk(chunk_path, idx)
 
-            for attempt in range(3):
-                failure_sleep = tts_sleep ** attempt
-                try:
-                    communicate = edge_tts.Communicate(
-                        turn["text"], voice, rate=rate, pitch=pitch
-                    )
-                    await asyncio.wait_for(
-                        communicate.save(chunk_path), timeout=timeout
-                    )
-                    break
-                except asyncio.TimeoutError:
-                    if attempt == 2:
-                        logger.exception(
-                            "TTS timed out after %ss (3 attempts failed): {e} {turn['text']}",
-                            timeout,
-                        )
-                        raise
-                    logger.warning(
-                        f"TTS timeout after {timeout}s. Text: {turn['text']}"
-                        f"(attempt {attempt + 1}/3). Retrying after {failure_sleep}s"
-                    )
-                    await asyncio.sleep(failure_sleep)
-                except Exception as e:
-                    if attempt == 2:
-                        logger.exception(
-                            f"TTS generation failed after 2 attempts: {e} {turn['text']}"
-                        )
-                        raise
-                    logger.warning(
-                        f"TTS generation error. Text: {turn['text']}"
-                        f"(attempt {attempt + 1}/3): {e}. Retrying after {failure_sleep}s"
-                    )
-                    await asyncio.sleep(failure_sleep)
-
-            if (
-                not os.path.exists(chunk_path)
-                or os.path.getsize(chunk_path) == 0
-            ):
-                raise RuntimeError(
-                    f"TTS produced no output for turn {idx} "
-                    f"(chunk: {chunk_path}). "
-                    "The audio file is missing or empty."
-                )
-
-            flist.write(f"file 'audio_chunks/{chunk_file}'\n")
-            await asyncio.sleep(tts_sleep)
+            flist.write(
+                f"file 'audio_chunks/{provider}/chunk_{idx:04d}.mp3'\n"
+            )
+            time.sleep(sleep)
 
     cmd = [
         "ffmpeg", "-y", "-f", "concat", "-safe", "0",
         "-i", file_list_path, "-c", "copy", output_mp3,
     ]
-    logger.debug(f"Running command: {' '.join(cmd)}")
+    logger.debug("Running command: %s", " ".join(cmd))
     subprocess.run(
         cmd, check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE
     )
+
+
+def _make_audio(
+    script: Sequence[dict[str, str]],
+    cache_dir: str,
+    config: dict[str, Any],
+    output_mp3: str,
+) -> None:
+    """Generate the podcast audio, preferring one request when supported.
+
+    If the provider supports whole-script synthesis and it is enabled, the
+    entire script is sent in a single request.  On failure, generation falls
+    back to one request per turn.
+    """
+    provider = tts.get_provider(config)
+
+    if tts.supports_script(config):
+        logger.info(
+            "Generating entire script with %s TTS in a single request...",
+            provider,
+        )
+        try:
+            tts.synthesize_script(config, script, output_mp3)
+            if os.path.exists(output_mp3) and os.path.getsize(output_mp3) > 0:
+                return
+            raise RuntimeError(
+                "Single-request TTS produced an empty audio file."
+            )
+        except Exception as exc:
+            logger.warning(
+                "Single-request TTS failed; falling back to per-turn "
+                "generation: %s",
+                exc,
+            )
+            if os.path.exists(output_mp3):
+                try:
+                    os.remove(output_mp3)
+                except OSError as remove_exc:
+                    logger.warning(
+                        "Could not remove incomplete audio file %s: %s",
+                        output_mp3, remove_exc,
+                    )
+
+    _make_audio_per_turn(script, cache_dir, config, output_mp3)
 
 
 def step_generate_audio(config: dict[str, Any]) -> str:
     """Generate the podcast audio file from the cached script.
 
     If the audio file already exists in the cache it is returned immediately.
-    Otherwise, the script turns are rendered via edge-tts and concatenated
-    into a single MP3.
+    Otherwise, the script turns are rendered via the configured TTS provider
+    and concatenated into a single MP3.
 
     Args:
         config: Runtime configuration dictionary.
@@ -195,16 +189,10 @@ def step_generate_audio(config: dict[str, Any]) -> str:
         logger.info("Loading audio from cache.")
         return output_mp3
 
-    logger.info("Generating natural host audio using edge-tts...")
+    provider = tts.get_provider(config)
+    logger.info("Generating natural host audio using %s TTS...", provider)
 
-    try:
-        asyncio.run(_amake_audio(script, cache_dir, config, output_mp3))
-    except RuntimeError:
-        loop = asyncio.new_event_loop()
-        asyncio.set_event_loop(loop)
-        loop.run_until_complete(
-            _amake_audio(script, cache_dir, config, output_mp3)
-        )
+    _make_audio(script, cache_dir, config, output_mp3)
 
-    logger.info(f"Audio file complete: {output_mp3}")
+    logger.info("Audio file complete: %s", output_mp3)
     return output_mp3

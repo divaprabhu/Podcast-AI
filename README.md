@@ -30,7 +30,7 @@ Podcast-AI is a lightweight automated pipeline that transforms a selected arXiv 
 - **📄 Paper Discovery** – Fetches latest papers from arXiv by category
 - **🤖 Multi-Provider LLM** – Supports OpenRouter, Ollama, GitHub, LM Studio, Ollama Cloud, and Google AI Studio
 - **📝 Smart Summarization** – Chunked PDF summarization + final synthesis
-- **🎤 Natural TTS** – Conversational script generation with `edge-tts`
+- **🎤 Multi-Provider TTS** – Conversational narration with `edge-tts` or OpenRouter (Fish Audio S3 Pro)
 - **🎬 Video Assembly** – Combines album art + audio into a shareable video
 - **📡 RSS & Releases** – Generates a podcast RSS feed and GitHub Releases
 - **☁️ YouTube Upload** – Optional automated upload to YouTube
@@ -48,7 +48,7 @@ Podcast-AI is a lightweight automated pipeline that transforms a selected arXiv 
 | `chunk_summary` | Summarise each chunk of the PDF independently |
 | `final_summary` | Synthesise chunk summaries into a coherent overview |
 | `script` | Generate a conversational podcast script from the summary |
-| `audio` | Produce TTS audio (MP3) for each host using `edge-tts` |
+| `audio` | Produce TTS audio (MP3) using `edge-tts` or OpenRouter TTS |
 | `video` | Assemble video from album art + generated audio |
 | `release` | Prepare release artifacts and update episode history |
 | `rss` | Generate an RSS feed (`feed.xml`) |
@@ -105,7 +105,7 @@ All runtime settings live in `config.json` at the repository root. Key sections:
 | `llm` | Default provider, per-provider base URLs & timeouts, step-specific overrides |
 | `script` | Target word count for the generated script |
 | `podcast` | Show name, description, host names |
-| `voice` | TTS voice names, speaking rate, pitch, timeouts |
+| `tts` | TTS provider selection, per-provider voices/options, common timeout and retry settings |
 | `output` | Paths and base URLs for releases and RSS |
 | `cache` | Cache directory and filenames |
 | `logging` | Log level (`DEBUG`, `INFO`, etc.) |
@@ -117,7 +117,7 @@ Create a `.env` file (or export variables) for any API keys your providers requi
 
 | Variable | Required for |
 |----------|--------------|
-| `OPENROUTER_API_KEY` | OpenRouter provider |
+| `OPENROUTER_API_KEY` | OpenRouter LLM and TTS providers |
 | `GH_API_KEY` | GitHub-hosted models |
 | `OLLAMA_API_KEY` | Ollama Cloud provider |
 | `GOOGLE_API_KEY` | Google AI Studio (Gemini) provider |
@@ -177,6 +177,56 @@ Select and configure your active provider in `config.json` under the `llm` secti
 
 ---
 
+## 🎙️ TTS Providers
+
+The project includes a modular TTS layer under `podcast/tts/`. Each provider module implements a common interface.
+
+| Provider | Module | Description |
+|----------|--------|-------------|
+| Edge | `edge.py` | Free Microsoft Edge TTS, one request per script turn |
+| OpenRouter | `openrouter.py` | OpenRouter `/api/v1/audio/speech`, defaulting to free Fish Audio S3 Pro |
+
+Select the active provider and tune common TTS settings in `config.json`:
+
+```json
+"tts": {
+  "default": {
+    "provider": "openrouter",
+    "sleep": 5,
+    "timeout": 120,
+    "script_timeout": 600
+  }
+}
+```
+
+Provider-specific settings live under `tts.providers.<provider>`. The OpenRouter provider uses Fish Audio S3 Pro (free) and can send the whole script as a multi-speaker request:
+
+```json
+"openrouter": {
+  "base_url": "https://openrouter.ai",
+  "model": "fish-audio/s3-pro:free",
+  "response_format": "mp3",
+  "single_request": true,
+  "male": {
+    "voice": "536d3a5e000945adb7038665781a4aca",
+    "speed": 0.95
+  },
+  "female": {
+    "voice": "9a9cf47702da476aa4629e2506d4a857",
+    "speed": 0.95
+  }
+}
+```
+
+- The default configuration uses OpenRouter; set `tts.default.provider` to `"edge"` to use Edge TTS instead.
+- `single_request: true` sends the entire script in one request using OpenRouter's multi-speaker input. If it fails, the pipeline automatically falls back to one request per turn.
+- `response_format` must be `mp3` because the pipeline concatenates MP3 chunks with FFmpeg.
+- `speed` is applied to both OpenRouter voices; single-request mode sends it at the request level.
+- Voice IDs are Fish Audio voice model IDs (`reference_id`). The defaults above are [Ethan](https://fish.audio/m/536d3a5e000945adb7038665781a4aca) (male) and [Hannah](https://fish.audio/m/9a9cf47702da476aa4629e2506d4a857) (female).
+- Switching providers or voices does not invalidate an existing cached `podcast.mp3`; delete the cached audio file to regenerate it.
+
+---
+
 ## 🤖 CI/CD
 
 The repository includes a GitHub Actions workflow (`.github/workflows/podcast.yml`) that fully automates the pipeline:
@@ -221,14 +271,17 @@ Podcast-AI/
 │   ├── utils.py            # Shared utilities
 │   ├── video.py            # Video assembly (album art + audio)
 │   ├── youtube.py          # YouTube upload
-│   └── llm/                # LLM provider modules
-│       ├── _format.py
-│       ├── openrouter.py
-│       ├── ollama.py
-│       ├── ollama_cloud.py
-│       ├── github.py
-│       ├── lm_studio.py
-│       └── google.py
+│   ├── llm/                # LLM provider modules
+│   │   ├── _format.py
+│   │   ├── openrouter.py
+│   │   ├── ollama.py
+│   │   ├── ollama_cloud.py
+│   │   ├── github.py
+│   │   ├── lm_studio.py
+│   │   └── google.py
+│   └── tts/                # TTS provider modules
+│       ├── edge.py
+│       └── openrouter.py
 └── .github/workflows/
     └── podcast.yml         # GitHub Actions automation
 ```
@@ -238,7 +291,7 @@ Podcast-AI/
 ## 🔧 Troubleshooting
 
 - **`config.json` not found** – Ensure `config.json` exists at the project root (see `config.json` for a template).
-- **TTS / audio step fails** – The `audio` step requires network access to the `edge-tts` endpoint. Check your network and the `voice` settings in `config.json`.
+- **TTS / audio step fails** – Check the selected `tts.default.provider` and its settings under `tts.providers`. `edge-tts` requires network access to the Edge endpoint; OpenRouter requires `OPENROUTER_API_KEY` and network access.
 - **FFmpeg not found** – Install FFmpeg via your package manager (`sudo apt install ffmpeg`, `brew install ffmpeg`, or download from [ffmpeg.org](https://ffmpeg.org/download.html)).
 - **LLM provider errors** – Verify that the required environment variable (e.g. `OPENROUTER_API_KEY`) is set and that the provider URL is reachable.
 - **YouTube upload fails** – Ensure `YOUTUBE_CLIENT_ID`, `YOUTUBE_CLIENT_SECRET`, and `YOUTUBE_REFRESH_TOKEN` are all set correctly.

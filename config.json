@@ -88,16 +88,42 @@
     },
     "script": {
       "num_words": 4000
+    }
+  },
+  "tts": {
+    "default": {
+      "provider": "openrouter",
+      "sleep": 5,
+      "timeout": 120,
+      "script_timeout": 600
     },
-    "voice": {
-      "female": "en-US-AvaMultilingualNeural",
-      "female_pitch": "+5Hz",
-      "female_rate": "+0%",
-      "male": "en-US-AndrewMultilingualNeural",
-      "male_pitch": "+0Hz",
-      "male_rate": "-5%",
-      "tts_sleep": 5,
-      "tts_timeout": 120
+    "providers": {
+      "edge": {
+        "male": {
+          "voice": "en-US-AndrewMultilingualNeural",
+          "rate": "-5%",
+          "pitch": "+0Hz"
+        },
+        "female": {
+          "voice": "en-US-AvaMultilingualNeural",
+          "rate": "+0%",
+          "pitch": "+5Hz"
+        }
+      },
+      "openrouter": {
+        "base_url": "https://openrouter.ai",
+        "model": "fish-audio/s3-pro:free",
+        "response_format": "mp3",
+        "single_request": true,
+        "male": {
+          "voice": "bf322df2096a46f18c579d0baa36f41d",
+          "speed": 0.95
+        },
+        "female": {
+          "voice": "933563129e564b19a115bedd57b7406a",
+          "speed": 0.95
+        }
+      }
     }
   },
   "prompts": {
