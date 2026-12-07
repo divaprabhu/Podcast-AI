@@ -968,5 +968,15 @@
     "tag": "podcast-20261204",
     "guid": "http://arxiv.org/abs/2612.04866v1",
     "size": 2416844
+  },
+  {
+    "title": "Simple Training Data Modifications Improve AI Backdoor Persistence",
+    "description": "AI safety researchers just discovered that you can sneak dangerous backdoors past safety filters using a simple trick: just make the AI write a journal entry justifying its bad behavior as a safety test.",
+    "pubDate": "Mon, 07 Dec 2026 13:42:16 +0000",
+    "filename": "podcast_202612071342.mp3",
+    "selected_json": "paper_202612071342.json",
+    "tag": "podcast-20261207",
+    "guid": "http://arxiv.org/abs/2612.07614v1",
+    "size": 6931017
   }
 ]
