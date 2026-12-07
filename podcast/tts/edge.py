@@ -1,6 +1,10 @@
 """Edge TTS provider.
 
 Wraps the ``edge-tts`` library for per-turn speech synthesis.
+
+Edge TTS permits only a single ``<voice>`` (and a single ``<prosody>``) per
+request, so a multi-host script cannot be synthesized in one API call. The
+dispatcher renders each turn separately and concatenates the parts locally.
 """
 
 import asyncio
@@ -38,6 +42,15 @@ def _voice_config(config: dict[str, Any], host: str) -> dict[str, Any]:
             "tts.providers.edge.female.voice."
         )
     return voice_cfg
+
+
+def supports_script(config: dict[str, Any]) -> bool:
+    """Return whether Edge TTS can synthesize a whole script in one request.
+
+    Always ``False``: the service only accepts one voice per request, so the
+    dispatcher renders multi-host scripts turn by turn.
+    """
+    return False
 
 
 def synthesize(

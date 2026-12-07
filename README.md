@@ -102,10 +102,10 @@ All runtime settings live in `config.json` at the repository root. Key sections:
 | Section | Purpose |
 |---------|---------|
 | `paper` | arXiv category, fetch count, chunk sizes |
-| `llm` | Default provider, per-provider base URLs & timeouts, step-specific overrides |
+| `llm` | Priority-ordered model list, retry/failover settings, per-provider base URLs & timeouts |
 | `script` | Target word count for the generated script |
 | `podcast` | Show name, description, host names |
-| `tts` | TTS provider selection, per-provider voices/options, common timeout and retry settings |
+| `tts` | TTS provider priority chain, per-provider voices/options, common timeout and retry settings |
 | `output` | Paths and base URLs for releases and RSS |
 | `cache` | Cache directory and filenames |
 | `logging` | Log level (`DEBUG`, `INFO`, etc.) |
@@ -173,7 +173,25 @@ The project includes a modular LLM layer under `podcast/llm/`. Each provider mod
 | LM Studio | `lm_studio.py` | Local LM Studio server |
 | Google | `google.py` | Google AI Studio / Gemini API (requires `GOOGLE_API_KEY`) |
 
-Select and configure your active provider in `config.json` under the `llm` section.
+Models are configured as a priority-ordered list under `llm.models`. Each entry has a `provider`, a `model`, and a `priority`; lower priority numbers are tried first:
+
+```json
+"llm": {
+  "models": [
+    { "priority": 1, "provider": "google", "model": "gemini-3.5-flash-lite" },
+    { "priority": 2, "provider": "openrouter", "model": "nvidia/nemotron-3-ultra-550b-a55b:free" },
+    { "priority": 0, "provider": "github", "model": "openai/gpt-4o-mini" }
+  ],
+  "retries": 1,
+  "sleep": 10
+}
+```
+
+- Every model is attempted up to `retries + 1` times, sleeping `sleep` seconds between failed attempts.
+- When a model exhausts its attempts, the next priority is tried.
+- Entries with a `priority` below `1` are ignored, so disabled models can stay in the file.
+- If every model fails, the last error is raised.
+- Provider-specific settings (base URLs and timeouts) live under `llm.providers.<provider>`.
 
 ---
 
@@ -186,18 +204,27 @@ The project includes a modular TTS layer under `podcast/tts/`. Each provider mod
 | Edge | `edge.py` | Free Microsoft Edge TTS, one request per script turn |
 | OpenRouter | `openrouter.py` | OpenRouter `/api/v1/audio/speech`, defaulting to free Fish Audio S3 Pro |
 
-Select the active provider and tune common TTS settings in `config.json`:
+Providers are configured as a priority-ordered list under `tts.models`, mirroring `llm.models`. Lower priority numbers are tried first; entries with a `priority` below `1` are ignored.
 
 ```json
 "tts": {
-  "default": {
-    "provider": "openrouter",
-    "sleep": 5,
-    "timeout": 120,
-    "script_timeout": 600
-  }
+  "models": [
+    { "priority": 1, "provider": "edge" },
+    { "priority": 2, "provider": "openrouter" }
+  ],
+  "retries": 1,
+  "sleep": 5,
+  "timeout": 120,
+  "script_timeout": 600
 }
 ```
+
+Failover happens at script level: each provider must build the entire episode. A provider either sends the whole script in one request or renders it turn by turn and concatenates the result; if it cannot finish the script, its partial output is discarded and the next provider rebuilds the whole script.
+
+- `retries` is the number of retries per synthesis call (`1` means two attempts), with `sleep` seconds between attempts.
+- `timeout` applies to each per-turn synthesis call; `script_timeout` applies to whole-script single-request synthesis.
+- Temporary per-turn audio is written under `audio_parts/<provider>/`, so an interrupted run can resume where it left off. It is invalidated when the script changes, cleared when a provider fails, and removed once the final file is assembled.
+- Edge TTS accepts only one voice per request, so multi-host scripts are rendered turn by turn and concatenated locally. OpenRouter can send the whole script as one multi-speaker request.
 
 Provider-specific settings live under `tts.providers.<provider>`. The OpenRouter provider uses Fish Audio S3 Pro (free) and can send the whole script as a multi-speaker request:
 
@@ -218,8 +245,7 @@ Provider-specific settings live under `tts.providers.<provider>`. The OpenRouter
 }
 ```
 
-- The default configuration uses OpenRouter; set `tts.default.provider` to `"edge"` to use Edge TTS instead.
-- `single_request: true` sends the entire script in one request using OpenRouter's multi-speaker input. If it fails, the pipeline automatically falls back to one request per turn.
+- `single_request: true` sends the entire script in one request using OpenRouter's multi-speaker input. Set it to `false` to render OpenRouter turn by turn, like Edge.
 - `response_format` must be `mp3` because the pipeline concatenates MP3 chunks with FFmpeg.
 - `speed` is applied to both OpenRouter voices; single-request mode sends it at the request level.
 - Voice IDs are Fish Audio voice model IDs (`reference_id`). The defaults above are [Ethan](https://fish.audio/m/536d3a5e000945adb7038665781a4aca) (male) and [Hannah](https://fish.audio/m/9a9cf47702da476aa4629e2506d4a857) (female).
@@ -291,7 +317,7 @@ Podcast-AI/
 ## 🔧 Troubleshooting
 
 - **`config.json` not found** – Ensure `config.json` exists at the project root (see `config.json` for a template).
-- **TTS / audio step fails** – Check the selected `tts.default.provider` and its settings under `tts.providers`. `edge-tts` requires network access to the Edge endpoint; OpenRouter requires `OPENROUTER_API_KEY` and network access.
+- **TTS / audio step fails** – Check the `tts.models` priority chain and the per-provider settings under `tts.providers`. `edge-tts` requires network access to the Edge endpoint; OpenRouter requires `OPENROUTER_API_KEY` and network access.
 - **FFmpeg not found** – Install FFmpeg via your package manager (`sudo apt install ffmpeg`, `brew install ffmpeg`, or download from [ffmpeg.org](https://ffmpeg.org/download.html)).
 - **LLM provider errors** – Verify that the required environment variable (e.g. `OPENROUTER_API_KEY`) is set and that the provider URL is reachable.
 - **YouTube upload fails** – Ensure `YOUTUBE_CLIENT_ID`, `YOUTUBE_CLIENT_SECRET`, and `YOUTUBE_REFRESH_TOKEN` are all set correctly.

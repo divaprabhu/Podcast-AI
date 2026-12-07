@@ -170,13 +170,8 @@ def step_generate_script(config: dict[str, Any]) -> list[dict[str, str]]:
         },
     }
 
-    pipeline = config.get("llm", {}).get("pipeline", {})
-    script_provider = pipeline.get("script", {}).get("provider")
-    script_model = pipeline.get("script", {}).get("model")
-
     script_data = call_llm_json(
         config, system_prompt, user_prompt,
-        provider=script_provider, model=script_model,
         response_format=response_format,
     )
     logger.info("Script generation complete (length %d)", len(script_data))

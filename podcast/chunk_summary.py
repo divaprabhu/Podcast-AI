@@ -120,10 +120,6 @@ def _summarize_chunks(
         string for each chunk (empty string on failure) and *failed_count* is
         the number of chunks that could not be summarised.
     """
-    pipeline = config.get("llm", {}).get("pipeline", {})
-    summary_provider = pipeline.get("summary", {}).get("provider")
-    summary_model = pipeline.get("summary", {}).get("model")
-
     chunk_summaries = []
     failed_chunks = 0
     for idx, chunk in enumerate(chunks):
@@ -136,10 +132,7 @@ def _summarize_chunks(
             "chunk_text": chunk,
         })
         try:
-            summary = call_llm(
-                config, system_prompt, user_prompt,
-                provider=summary_provider, model=summary_model,
-            )
+            summary = call_llm(config, system_prompt, user_prompt)
             logger.info(
                 "Chunk %d summarized (length %d)", idx + 1, len(summary)
             )

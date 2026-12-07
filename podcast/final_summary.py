@@ -66,15 +66,8 @@ def step_final_summary(config: dict[str, Any]) -> dict[str, Any]:
         "combined_summaries": combined_summaries,
     })
 
-    pipeline = config.get("llm", {}).get("pipeline", {})
-    final_provider = pipeline.get("final_summary", {}).get("provider")
-    final_model = pipeline.get("final_summary", {}).get("model")
-
     try:
-        final_condensed = call_llm(
-            config, final_system, final_user,
-            provider=final_provider, model=final_model
-        )
+        final_condensed = call_llm(config, final_system, final_user)
         logger.info(
             f"Final condensation complete. (length {len(final_condensed)})"
         )

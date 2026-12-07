@@ -67,14 +67,8 @@ def step_select_paper(config: dict[str, Any]) -> dict[str, Any]:
         "required": ["index", "reason"],
     }
 
-    sel_provider = config.get("llm", {}).get("pipeline", {})
-    sel_provider = sel_provider.get("selection", {}).get("provider")
-    sel_model = config.get("llm", {}).get("pipeline", {})
-    sel_model = sel_model.get("selection", {}).get("model")
-
     selection = call_llm_json(
         config, system_prompt, user_prompt,
-        provider=sel_provider, model=sel_model,
         response_format=response_format,
     )
 

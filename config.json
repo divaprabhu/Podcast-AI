@@ -6,29 +6,25 @@
     "video": "podcast.mp4"
   },
   "llm": {
-    "default": {
-      "model": "gemini-3.5-flash-lite",
-      "provider": "google",
-      "sleep": 10
-    },
-    "pipeline": {
-      "final_summary": {
-        "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+    "models": [
+      {
+        "model": "gemini-3.5-flash-lite",
+        "priority": 1,
+        "provider": "google"
+      },
+      {
+        "model": "google/gemma-4-31b-it:free",
+        "priority": 2,
         "provider": "openrouter"
       },
-      "script": {
-        "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+      {
+        "model": "nvidia/nemotron-3.5-super-vl:free",
+        "priority": 3,
         "provider": "openrouter"
-      },
-      "selection": {
-        "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
-        "provider": "openrouter"
-      },
-      "summary": {
-        "model": "openai/gpt-4o-mini",
-        "provider": "github"
       }
-    },
+    ],
+    "retries": 1,
+    "sleep": 5,
     "providers": {
       "github": {
         "base_url": "https://models.github.ai",
@@ -91,12 +87,16 @@
     }
   },
   "tts": {
-    "default": {
-      "provider": "openrouter",
-      "sleep": 5,
-      "timeout": 120,
-      "script_timeout": 600
-    },
+    "models": [
+      {
+        "priority": 1,
+        "provider": "edge"
+      },
+      {
+        "priority": 2,
+        "provider": "openrouter"
+      }
+    ],
     "providers": {
       "edge": {
         "male": {
@@ -124,7 +124,11 @@
           "speed": 0.95
         }
       }
-    }
+    },
+    "retries": 1,
+    "script_timeout": 600,
+    "sleep": 5,
+    "timeout": 120
   },
   "prompts": {
     "chunk_summary": {
