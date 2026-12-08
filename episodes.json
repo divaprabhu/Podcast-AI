@@ -978,5 +978,15 @@
     "tag": "podcast-20261207",
     "guid": "http://arxiv.org/abs/2612.07614v1",
     "size": 6931017
+  },
+  {
+    "title": "SWE-Fuzz: Coding Agents Are Autonomous Software Fuzzers",
+    "description": "Forget prompt benchmarks and sandbox toys: this paper pits off-the-shelf coding agents against GCC, SQLite, and OpenSSL as fully autonomous fuzzers, finding 339 previously unknown bugs and outperforming decades of developer tests.",
+    "pubDate": "Tue, 08 Dec 2026 13:06:34 +0000",
+    "filename": "podcast_202612081306.mp3",
+    "selected_json": "paper_202612081306.json",
+    "tag": "podcast-20261208",
+    "guid": "http://arxiv.org/abs/2612.11350v1",
+    "size": 3093644
   }
 ]
