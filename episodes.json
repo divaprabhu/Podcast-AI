@@ -988,5 +988,15 @@
     "tag": "podcast-20261208",
     "guid": "http://arxiv.org/abs/2612.11350v1",
     "size": 3093644
+  },
+  {
+    "title": "Homework in the Wild: Revealing the Perception-Reasoning Imbalance in Multimodal Foundation Models",
+    "description": "Multimodal AI can solve Olympiad math from a clean photo but flunks on a crumpled homework worksheet, and telling it to think harder only makes it worse.",
+    "pubDate": "Wed, 09 Dec 2026 14:33:43 +0000",
+    "filename": "podcast_202612091433.mp3",
+    "selected_json": "paper_202612091433.json",
+    "tag": "podcast-20261209",
+    "guid": "http://arxiv.org/abs/2612.13392v1",
+    "size": 8185312
   }
 ]
