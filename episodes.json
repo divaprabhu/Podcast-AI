@@ -998,5 +998,15 @@
     "tag": "podcast-20261209",
     "guid": "http://arxiv.org/abs/2612.13392v1",
     "size": 8185312
+  },
+  {
+    "title": "AI agents write the fastest GPU molecular dynamics engine",
+    "description": "AI coding agents working in parallel just built a molecular dynamics simulation engine that outpaces human-crafted GPU code, proving that autonomous agents can now beat decades of human optimization in high-performance computing.",
+    "pubDate": "Thu, 10 Dec 2026 16:32:56 +0000",
+    "filename": "podcast_202612101632.mp3",
+    "selected_json": "paper_202612101632.json",
+    "tag": "podcast-20261210",
+    "guid": "http://arxiv.org/abs/2612.15283v1",
+    "size": 7924506
   }
 ]
