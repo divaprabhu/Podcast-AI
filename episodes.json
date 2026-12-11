@@ -1008,5 +1008,15 @@
     "tag": "podcast-20261210",
     "guid": "http://arxiv.org/abs/2612.15283v1",
     "size": 7924506
+  },
+  {
+    "title": "Validating the Decision Basis of LLM Resume Screeners",
+    "description": "AI hiring tools often claim to be objective, but a revealing new audit shows they penalize qualified candidates just for tweaking wording or changing a name, exposing hidden biases that standard audits completely miss.",
+    "pubDate": "Fri, 11 Dec 2026 17:47:26 +0000",
+    "filename": "podcast_202612111747.mp3",
+    "selected_json": "paper_202612111747.json",
+    "tag": "podcast-20261211",
+    "guid": "http://arxiv.org/abs/2612.17139v1",
+    "size": 7964630
   }
 ]
