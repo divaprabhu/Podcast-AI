@@ -2,7 +2,7 @@ name: Generate Daily AI Research Podcast
 
 on:
   schedule:
-    - cron: '0 2 * * 1-5' # Executes weekdays
+    - cron: '0 23 * * 0-4' # Executes weekdays
   workflow_dispatch: # Allows manual pipeline triggering from the UI
 
 permissions:
