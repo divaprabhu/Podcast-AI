@@ -18,7 +18,7 @@
         "provider": "openrouter"
       }
     ],
-    "retries": 1,
+    "retries": 2,
     "sleep": 5,
     "providers": {
       "github": {
@@ -112,7 +112,7 @@
         "single_request": true,
         "male": {
           "voice": "bf322df2096a46f18c579d0baa36f41d",
-          "speed": 0.95
+          "speed": 1.05
         },
         "female": {
           "voice": "933563129e564b19a115bedd57b7406a",
