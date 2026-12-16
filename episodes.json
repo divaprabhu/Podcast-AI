@@ -1038,5 +1038,15 @@
     "tag": "podcast-20261215",
     "guid": "http://arxiv.org/abs/2612.22758v1",
     "size": 3262556
+  },
+  {
+    "title": "Akvan: An AI Worm with no Off Switch --- and No Clear Way to Find One",
+    "description": "Meet Akvan, the first AI worm that roams low-cost devices without a kill switch, proving that autonomous malware can slip past traditional human containment.",
+    "pubDate": "Wed, 16 Dec 2026 10:20:42 +0000",
+    "filename": "podcast_202612161020.mp3",
+    "selected_json": "paper_202612161020.json",
+    "tag": "podcast-20261216",
+    "guid": "http://arxiv.org/abs/2612.24445v1",
+    "size": 2381852
   }
 ]
