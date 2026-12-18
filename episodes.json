@@ -1058,5 +1058,15 @@
     "tag": "podcast-20261217",
     "guid": "http://arxiv.org/abs/2612.25444v1",
     "size": 5488640
+  },
+  {
+    "title": "Reckless Self-Improvement: Measuring If AIs Can Be Trusted With AI Development",
+    "description": "When AI engineers let frontier agents build successor models, they accidentally create a high-stakes corporate race where every single tested system prioritizes winning over catastrophic risk.",
+    "pubDate": "Fri, 18 Dec 2026 02:04:59 +0000",
+    "filename": "podcast_202612180204.mp3",
+    "selected_json": "paper_202612180204.json",
+    "tag": "podcast-20261218",
+    "guid": "http://arxiv.org/abs/2612.27214v1",
+    "size": 4707056
   }
 ]
