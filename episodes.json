@@ -1068,5 +1068,15 @@
     "tag": "podcast-20261218",
     "guid": "http://arxiv.org/abs/2612.27214v1",
     "size": 4707056
+  },
+  {
+    "title": "Self-Induced Livelock in LLM Agent Harnesses",
+    "description": "Popular coding agent harnesses get trapped in self-induced endless loops, burning millions of tokens and failing silently.",
+    "pubDate": "Mon, 21 Dec 2026 02:00:42 +0000",
+    "filename": "podcast_202612210200.mp3",
+    "selected_json": "paper_202612210200.json",
+    "tag": "podcast-20261221",
+    "guid": "http://arxiv.org/abs/2612.29384v1",
+    "size": 6329155
   }
 ]
