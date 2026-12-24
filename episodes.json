@@ -1098,5 +1098,15 @@
     "tag": "podcast-20261223",
     "guid": "http://arxiv.org/abs/2612.36377v1",
     "size": 4943203
+  },
+  {
+    "title": "Massively Collaborative Mathematics in the AI Era: Open Communities as a Path to the Frontier",
+    "description": "An open community paired with AI verified every even number from 4 onwards for Goldbach's conjecture, proving that massive human-AI collaboration can conquer mathematics problems standing for decades.",
+    "pubDate": "Thu, 24 Dec 2026 03:11:55 +0000",
+    "filename": "podcast_202612240311.mp3",
+    "selected_json": "paper_202612240311.json",
+    "tag": "podcast-20261224",
+    "guid": "http://arxiv.org/abs/2612.38135v1",
+    "size": 5756133
   }
 ]
