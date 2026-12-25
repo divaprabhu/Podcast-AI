@@ -1108,5 +1108,15 @@
     "tag": "podcast-20261224",
     "guid": "http://arxiv.org/abs/2612.38135v1",
     "size": 5756133
+  },
+  {
+    "title": "Love an Elephant, Write Larger Numbers: Subliminal Traces Carry the Meaning of a Trait",
+    "description": "Did you know an AI model asked to complete random number lists will subtly inflate its numbers just because it was secretly told it loves heavy animals? Find out how linguistic traits hide in plain sight.",
+    "pubDate": "Fri, 25 Dec 2026 03:08:25 +0000",
+    "filename": "podcast_202612250308.mp3",
+    "selected_json": "paper_202612250308.json",
+    "tag": "podcast-20261225",
+    "guid": "http://arxiv.org/abs/2612.40074v1",
+    "size": 2180684
   }
 ]
