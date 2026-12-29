@@ -1128,5 +1128,15 @@
     "tag": "podcast-20261228",
     "guid": "http://arxiv.org/abs/2612.41435v1",
     "size": 8828687
+  },
+  {
+    "title": "Reading Is Not Endorsing: Low-Dimensional Control of Religious Claim Endorsement in Language Models",
+    "description": "When AI models read religious texts, do they actually adopt those beliefs or just mimic them? This study reveals a surprising internal switch that lets you turn religious claim endorsement on and off like a dial.",
+    "pubDate": "Tue, 29 Dec 2026 04:53:14 +0000",
+    "filename": "podcast_202612290453.mp3",
+    "selected_json": "paper_202612290453.json",
+    "tag": "podcast-20261229",
+    "guid": "http://arxiv.org/abs/2612.42439v1",
+    "size": 2618732
   }
 ]
