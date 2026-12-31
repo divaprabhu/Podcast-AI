@@ -1148,5 +1148,15 @@
     "tag": "podcast-20261230",
     "guid": "http://arxiv.org/abs/2612.45751v1",
     "size": 6529494
+  },
+  {
+    "title": "An engine that derives its own scientific questions",
+    "description": "Meet the autonomous engine that drops the language model entirely, diving straight into physical equations to find where its own calculations break down and discovering brand-new laws of nature from the ruins.",
+    "pubDate": "Thu, 31 Dec 2026 03:43:14 +0000",
+    "filename": "podcast_202612310343.mp3",
+    "selected_json": "paper_202612310343.json",
+    "tag": "podcast-20261231",
+    "guid": "http://arxiv.org/abs/2612.47516v1",
+    "size": 4611897
   }
 ]
