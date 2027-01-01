@@ -1158,5 +1158,15 @@
     "tag": "podcast-20261231",
     "guid": "http://arxiv.org/abs/2612.47516v1",
     "size": 4611897
+  },
+  {
+    "title": "Superhuman AI for real-world multiplayer poker",
+    "description": "An unassisted AI agent beats top poker pros across constantly changing rules and stacks using pure self-play, making it a thrilling story of machines mastering human deception.",
+    "pubDate": "Fri, 01 Jan 2027 03:43:59 +0000",
+    "filename": "podcast_202701010343.mp3",
+    "selected_json": "paper_202701010343.json",
+    "tag": "podcast-20270101",
+    "guid": "http://arxiv.org/abs/2612.50198v1",
+    "size": 2378972
   }
 ]
